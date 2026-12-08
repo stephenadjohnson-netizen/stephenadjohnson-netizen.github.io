@@ -1,0 +1,231 @@
+.portfolio-hero {
+    display: flex;
+    align-items: center;
+    background: linear-gradient(145deg, #07182e 0%, #123966 58%, #07182e 100%);
+}
+
+.hero-art {
+    display: block;
+    width: min(31rem, 88vw);
+    height: auto;
+    margin: 0 auto 1rem;
+    filter: drop-shadow(0 1rem 1.5rem rgba(0, 0, 0, 0.24));
+}
+
+.portfolio-hero .hero-eyebrow,
+.section-kicker {
+    margin: 0 0 0.75rem;
+    color: #78c5d3;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.portfolio-hero .hero-title {
+    margin: 0;
+    background: none;
+    color: #fff;
+    font-size: clamp(2.5rem, 8vw, 5.5rem);
+    letter-spacing: 0.08em;
+    -webkit-text-fill-color: #fff;
+}
+
+.portfolio-hero .hero-subtitle {
+    max-width: 38rem;
+    margin: 1.25rem auto 2rem;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: clamp(1rem, 2.5vw, 1.25rem);
+}
+
+.hero-resume-link {
+    display: inline-block;
+    margin-left: 1rem;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+}
+
+.hero-resume-link:hover {
+    color: #ffcf82;
+}
+
+.portfolio-about {
+    padding: 7rem 0;
+}
+
+.section-heading {
+    margin-bottom: 2rem;
+}
+
+.section-heading h2,
+.next-step-section h2 {
+    margin-bottom: 0;
+    font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.about-copy {
+    max-width: 48rem;
+    margin: 0 auto;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 1.1rem;
+    line-height: 1.9;
+    text-align: center;
+}
+
+.strategy-preview {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 2.5rem;
+}
+
+.strategy-preview article {
+    padding: 1.35rem;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 0.9rem;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.strategy-preview span {
+    color: #ffcf82;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+.strategy-preview h3 {
+    margin: 0.55rem 0;
+    color: #fff;
+    font-size: 1.1rem;
+}
+
+.strategy-preview p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.74);
+    line-height: 1.65;
+}
+
+.resume-section {
+    padding: 7rem 0;
+    background: #f3f6fa;
+}
+
+.resume-section h2 {
+    color: #14263d;
+}
+
+.section-intro {
+    margin: 1rem 0 0;
+    color: #58677a;
+}
+
+.resume-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.resume-card {
+    padding: 1.75rem;
+    border: 1px solid #e0e7ef;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 0.6rem 1.8rem rgba(20, 38, 61, 0.06);
+}
+
+.resume-card h3 {
+    margin: 0 0 1.25rem;
+    color: #173c68;
+    font-size: 1.3rem;
+}
+
+.resume-entry + .resume-entry {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid #e7edf3;
+}
+
+.resume-entry h4 {
+    margin-bottom: 0.25rem;
+    color: #1c2a3a;
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+.resume-entry p,
+.resume-entry li,
+.resume-card > p {
+    color: #526174;
+    line-height: 1.7;
+}
+
+.entry-meta {
+    margin-bottom: 0.65rem;
+    color: #63778e !important;
+    font-size: 0.9rem;
+}
+
+.resume-entry ul {
+    padding-left: 1.2rem;
+}
+
+.next-step-section {
+    padding: 6rem 0;
+    background: #fff;
+    color: #14263d;
+}
+
+.next-step-section p:not(.section-kicker) {
+    max-width: 38rem;
+    margin: 1rem auto 1.75rem;
+    color: #58677a;
+}
+
+.portfolio-footer {
+    padding: 1.5rem 0;
+    background: #07182e;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.portfolio-footer .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.portfolio-footer p {
+    margin: 0;
+}
+
+.portfolio-footer a {
+    color: #9bd9e4;
+    text-decoration: none;
+}
+
+.portfolio-footer a:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+@media (max-width: 767.98px) {
+    .strategy-preview {
+        grid-template-columns: 1fr;
+    }
+
+    .hero-resume-link {
+        display: block;
+        margin: 1.25rem 0 0;
+    }
+
+    .resume-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .portfolio-footer .container {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
