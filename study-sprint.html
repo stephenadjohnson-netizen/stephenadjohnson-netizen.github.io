@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A finals-week study timer and task planner">
+    <title>Finals Focus Planner</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --navy: #1c3041;
+            --blue: #18566b;
+            --teal: #f0bd68;
+            --paper: #fff;
+            --muted: #61758b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 2rem 1rem;
+            background: radial-gradient(circle at top right, #f3dfbd 0, transparent 32rem), #f6f1e8;
+            color: var(--navy);
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        .app-shell {
+            width: min(100%, 62rem);
+            margin: 0 auto;
+        }
+
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .app-header a {
+            color: var(--blue);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .app-header a:hover {
+            text-decoration: underline;
+        }
+
+        .app-kicker {
+            margin: 0 0 0.4rem;
+            color: var(--blue);
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+
+        h1,
+        h2,
+        p {
+            margin-top: 0;
+        }
+
+        h1 {
+            margin-bottom: 0;
+            font-size: clamp(2rem, 5vw, 3rem);
+        }
+
+        .app-card {
+            padding: clamp(1.25rem, 4vw, 2.5rem);
+            border: 1px solid #dbe5ed;
+            border-radius: 1.25rem;
+            background: var(--paper);
+            box-shadow: 0 1.25rem 3.5rem rgba(16, 43, 73, 0.1);
+        }
+
+        .app-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(17rem, 0.85fr);
+            gap: 2rem;
+        }
+
+        .timer-panel {
+            padding: 2rem;
+            border-radius: 1rem;
+            background: linear-gradient(145deg, #102b49, #1d5b85);
+            color: #fff;
+            text-align: center;
+        }
+
+        .timer-panel h2 {
+            margin-bottom: 1.5rem;
+            font-size: 1.15rem;
+        }
+
+        .timer {
+            margin: 0.2rem 0 0.8rem;
+            font-variant-numeric: tabular-nums;
+            font-size: clamp(3.5rem, 11vw, 5.5rem);
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            line-height: 1;
+        }
+
+        .timer-status {
+            min-height: 1.5rem;
+            margin-bottom: 1.25rem;
+            color: #d4e8f4;
+        }
+
+        .progress-track {
+            height: 0.65rem;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .progress-fill {
+            width: 100%;
+            height: 100%;
+            border-radius: inherit;
+            background: var(--teal);
+            transition: width 0.25s linear;
+        }
+
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 0.65rem;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        button {
+            min-height: 2.75rem;
+            padding: 0.65rem 1rem;
+            border: 0;
+            border-radius: 0.65rem;
+            background: var(--blue);
+            color: #fff;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        button:hover {
+            filter: brightness(1.08);
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        a:focus-visible {
+            outline: 3px solid #f3c969;
+            outline-offset: 3px;
+        }
+
+        .timer-controls button {
+            background: #fff;
+            color: var(--navy);
+        }
+
+        .duration-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            margin-top: 1.2rem;
+            color: #e6f0f7;
+            font-size: 0.9rem;
+        }
+
+        .duration-row input {
+            width: 4.5rem;
+            padding: 0.4rem;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 0.45rem;
+            background: #fff;
+            color: var(--navy);
+            text-align: center;
+        }
+
+        .break-mode {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 0.8rem;
+            background: rgba(255, 255, 255, 0.08);
+            text-align: left;
+        }
+
+        .break-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            cursor: pointer;
+        }
+
+        .break-toggle input {
+            position: relative;
+            flex: 0 0 auto;
+            width: 2.8rem;
+            height: 1.55rem;
+            margin: 0;
+            appearance: none;
+            border: 2px solid rgba(255, 255, 255, 0.65);
+            border-radius: 999px;
+            background: #627386;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .break-toggle input::before {
+            position: absolute;
+            top: 0.15rem;
+            left: 0.15rem;
+            width: 0.95rem;
+            height: 0.95rem;
+            border-radius: 50%;
+            background: #fff;
+            content: "";
+            transition: transform 0.2s ease;
+        }
+
+        .break-toggle input:checked {
+            border-color: var(--teal);
+            background: var(--teal);
+        }
+
+        .break-toggle input:checked::before {
+            transform: translateX(1.2rem);
+        }
+
+        .break-toggle input:focus-visible {
+            outline: 3px solid #f3c969;
+            outline-offset: 3px;
+        }
+
+        .break-toggle-text {
+            display: grid;
+            gap: 0.2rem;
+        }
+
+        .break-toggle-text strong {
+            color: #fff;
+        }
+
+        .break-toggle-text span,
+        .break-mode-status {
+            color: #e6f0f7;
+            font-size: 0.85rem;
+        }
+
+        .break-mode-status {
+            margin: 0.65rem 0 0;
+        }
+
+        .task-panel h2 {
+            margin-bottom: 0.4rem;
+        }
+
+        .task-hint {
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .task-form {
+            display: flex;
+            gap: 0.5rem;
+            margin: 1.25rem 0;
+        }
+
+        .task-form input {
+            min-width: 0;
+            flex: 1;
+            padding: 0.7rem 0.8rem;
+            border: 1px solid #cbd8e3;
+            border-radius: 0.65rem;
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .task-list {
+            display: grid;
+            gap: 0.65rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            padding: 0.75rem;
+            border: 1px solid #e0e8ef;
+            border-radius: 0.7rem;
+            background: #f8fafc;
+        }
+
+        .task-item input {
+            width: 1.1rem;
+            height: 1.1rem;
+            accent-color: var(--blue);
+        }
+
+        .task-label {
+            flex: 1;
+            overflow-wrap: anywhere;
+        }
+
+        .task-item.is-done .task-label {
+            color: #748395;
+            text-decoration: line-through;
+        }
+
+        .remove-task {
+            min-height: 2rem;
+            padding: 0.25rem 0.55rem;
+            background: #e7eef4;
+            color: #344a61;
+            font-size: 0.85rem;
+        }
+
+        .task-count {
+            margin: 1rem 0 0;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .tracker-panel,
+        .quote-panel {
+            margin-top: 1.25rem;
+            padding: 1rem;
+            border: 1px solid #e0e8ef;
+            border-radius: 0.85rem;
+            background: #f8fafc;
+        }
+
+        .tracker-heading-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .tracker-heading-row h3,
+        .quote-panel h3 {
+            margin: 0;
+            font-size: 1.05rem;
+        }
+
+        .tracker-total {
+            margin: 0;
+            color: var(--blue);
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .goal-form {
+            margin-top: 1rem;
+        }
+
+        .goal-settings,
+        .goal-progress-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.75rem;
+        }
+
+        .goal-settings label,
+        .goal-progress-item label {
+            display: grid;
+            gap: 0.35rem;
+            color: var(--navy);
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .goal-settings input {
+            width: 100%;
+            padding: 0.55rem;
+            border: 1px solid #cbd8e3;
+            border-radius: 0.55rem;
+            background: #fff;
+            color: var(--navy);
+        }
+
+        .goal-form button {
+            margin-top: 0.75rem;
+        }
+
+        .goal-progress-list {
+            margin-top: 1.1rem;
+        }
+
+        .goal-progress-item progress {
+            width: 100%;
+            height: 0.75rem;
+            accent-color: var(--blue);
+        }
+
+        .goal-progress-item p,
+        .goal-note,
+        .goal-status,
+        .storage-status {
+            margin: 0.25rem 0 0;
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
+
+        .goal-status,
+        .storage-status {
+            min-height: 1.15rem;
+        }
+
+        .storage-status:not([hidden]) {
+            margin-top: 0.75rem;
+            padding: 0.6rem;
+            border-radius: 0.5rem;
+            background: #fff2d6;
+            color: #68460a;
+        }
+
+        .quote-panel {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            background: #fff8ed;
+            border-color: #efdfc2;
+        }
+
+        .quote-panel p {
+            margin: 0.4rem 0 0;
+            color: #4b5c6e;
+            font-size: 0.9rem;
+        }
+
+        .quote-panel button {
+            flex-shrink: 0;
+            background: #94611e;
+        }
+
+        .completion-count {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            margin-top: 1.25rem;
+            padding: 0.55rem 0.75rem;
+            border-radius: 999px;
+            background: #eaf6f4;
+            color: #155e5b;
+            font-weight: 700;
+        }
+
+        @media (max-width: 760px) {
+            .app-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .app-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .goal-settings,
+            .goal-progress-list {
+                grid-template-columns: 1fr;
+            }
+
+            .quote-panel {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="app-shell">
+        <header class="app-header">
+            <div>
+                    <p class="app-kicker">Finals week tool</p>
+                    <h1>Finals Focus Planner</h1>
+            </div>
+                <a href="scratch.html">← Back to the finals guide</a>
+        </header>
+
+        <p class="task-hint">Choose one exam topic, set a manageable study block, and track what you finish.</p>
+        <section class="app-card" aria-label="Finals focus timer and study task planner">
+            <div class="app-grid">
+                <section class="timer-panel" aria-labelledby="timer-heading">
+                        <h2 id="timer-heading">One focused study block</h2>
+                    <p class="timer" id="timer" role="timer" aria-label="25 minutes 00 seconds">25:00</p>
+                        <p class="timer-status" id="timerStatus" aria-live="polite">Choose a task, then start when you're ready.</p>
+                        <div class="progress-track" id="progressTrack" role="progressbar" aria-label="Study block time remaining" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="timer-controls">
+                        <button type="button" id="startPauseButton">Start studying</button>
+                        <button type="button" id="resetButton">Reset</button>
+                    </div>
+                    <label class="duration-row" for="durationInput">
+                        Study block
+                        <input id="durationInput" type="number" min="5" max="60" step="5" value="25">
+                        minutes
+                    </label>
+                    <div class="break-mode">
+                        <label class="break-toggle">
+                            <input id="brainBreakToggle" type="checkbox" role="switch" aria-describedby="breakModeDescription breakModeStatus">
+                            <span class="break-toggle-text">
+                                <strong>Brain Break mode</strong>
+                                <span id="breakModeDescription">Automatically start a 5-minute break after each study block.</span>
+                            </span>
+                        </label>
+                        <p class="break-mode-status" id="breakModeStatus" aria-live="polite">Brain breaks are off.</p>
+                    </div>
+                </section>
+
+                <section class="task-panel" aria-labelledby="tasks-heading">
+                    <h2 id="tasks-heading">Study goals</h2>
+                    <p class="task-hint">Keep tasks specific: solve five problems, make ten flashcards, or recall one lecture.</p>
+                    <form class="task-form" id="taskForm">
+                        <label class="visually-hidden" for="taskInput">New study task</label>
+                        <input id="taskInput" type="text" maxlength="120" placeholder="e.g. Recall key terms from Chapter 4" required>
+                        <button type="submit">Add</button>
+                    </form>
+                    <ul class="task-list" id="taskList" aria-live="polite"></ul>
+                    <p class="task-count" id="taskCount">No goals yet.</p>
+                    <div class="completion-count">Study blocks completed: <span id="completedCount">0</span></div>
+
+                    <section class="tracker-panel" aria-labelledby="tracker-heading">
+                        <div class="tracker-heading-row">
+                            <h3 id="tracker-heading">Task completion tracker</h3>
+                            <p class="tracker-total"><span id="completedTaskCount">0</span> done</p>
+                        </div>
+                        <form class="goal-form" id="goalForm">
+                            <div class="goal-settings">
+                                <label for="dailyGoalInput">Daily task goal
+                                    <input id="dailyGoalInput" type="number" min="1" max="1000" step="1" value="5" required>
+                                </label>
+                                <label for="weeklyGoalInput">Weekly task goal
+                                    <input id="weeklyGoalInput" type="number" min="1" max="1000" step="1" value="20" required>
+                                </label>
+                            </div>
+                            <button type="submit">Save goals</button>
+                            <p class="goal-status" id="goalStatus" aria-live="polite"></p>
+                        </form>
+                        <div class="goal-progress-list">
+                            <div class="goal-progress-item">
+                                <label for="dailyProgress">Today</label>
+                                <progress id="dailyProgress" max="5" value="0">0%</progress>
+                                <p id="dailyProgressText">0 of 5 tasks completed today</p>
+                            </div>
+                            <div class="goal-progress-item">
+                                <label for="weeklyProgress">This week</label>
+                                <progress id="weeklyProgress" max="20" value="0">0%</progress>
+                                <p id="weeklyProgressText">0 of 20 tasks completed this week</p>
+                            </div>
+                        </div>
+                        <p class="goal-note">Weekly totals run Monday through Sunday. Your tasks and goals are saved in this browser.</p>
+                        <p class="storage-status" id="storageStatus" role="status" hidden></p>
+                    </section>
+
+                    <section class="quote-panel" aria-labelledby="quote-heading">
+                        <div>
+                            <h3 id="quote-heading">Need a study boost?</h3>
+                            <p id="quoteText" aria-live="polite">A small, focused step is still progress.</p>
+                        </div>
+                        <button type="button" id="quoteButton">Motivate me</button>
+                    </section>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const timerDisplay = document.getElementById("timer");
+        const timerHeading = document.getElementById("timer-heading");
+        const timerStatus = document.getElementById("timerStatus");
+        const progressTrack = document.getElementById("progressTrack");
+        const progressFill = document.getElementById("progressFill");
+        const durationInput = document.getElementById("durationInput");
+        const startPauseButton = document.getElementById("startPauseButton");
+        const resetButton = document.getElementById("resetButton");
+        const taskForm = document.getElementById("taskForm");
+        const taskInput = document.getElementById("taskInput");
+        const taskList = document.getElementById("taskList");
+        const taskCount = document.getElementById("taskCount");
+        const completedCount = document.getElementById("completedCount");
+        const completedTaskCount = document.getElementById("completedTaskCount");
+        const goalForm = document.getElementById("goalForm");
+        const dailyGoalInput = document.getElementById("dailyGoalInput");
+        const weeklyGoalInput = document.getElementById("weeklyGoalInput");
+        const dailyProgress = document.getElementById("dailyProgress");
+        const weeklyProgress = document.getElementById("weeklyProgress");
+        const dailyProgressText = document.getElementById("dailyProgressText");
+        const weeklyProgressText = document.getElementById("weeklyProgressText");
+        const goalStatus = document.getElementById("goalStatus");
+        const storageStatus = document.getElementById("storageStatus");
+        const quoteButton = document.getElementById("quoteButton");
+        const quoteText = document.getElementById("quoteText");
+        const brainBreakToggle = document.getElementById("brainBreakToggle");
+        const breakModeStatus = document.getElementById("breakModeStatus");
+
+        let durationSeconds = Number(durationInput.value) * 60;
+        let studyDurationSeconds = durationSeconds;
+        let remainingSeconds = durationSeconds;
+        let intervalId = null;
+        let studyBlocksCompleted = 0;
+        let dailyGoal = 5;
+        let weeklyGoal = 20;
+        let brainBreakMode = false;
+        let timerPhase = "study";
+        let currentBreakActivity = "";
+        let lastQuoteIndex = -1;
+        const tasks = [];
+        const storageKey = "finals-focus-planner-v1";
+        const brainBreakSeconds = 5 * 60;
+        const brainBreakActivities = [
+            "Stand up and gently stretch your shoulders.",
+            "Look away from the screen and focus on something distant.",
+            "Get a glass of water and take a few slow breaths.",
+            "Walk around for a few minutes, then return refreshed."
+        ];
+        const motivationalQuotes = [
+            "Progress comes from the next focused step, not a perfect plan.",
+            "Every practice question helps you find what to learn next.",
+            "Small study blocks add up. Start with one.",
+            "You are building confidence each time you recall an idea.",
+            "Take the break you planned, then return to one clear task."
+        ];
+
+        function showStorageNotice(message) {
+            storageStatus.textContent = message;
+            storageStatus.hidden = false;
+        }
+
+        function loadSavedState() {
+            let serializedState;
+            try {
+                serializedState = localStorage.getItem(storageKey);
+            } catch (error) {
+                showStorageNotice("This browser blocked saved planner data. Tasks and goals may not persist after you leave.");
+                return;
+            }
+
+            if (!serializedState) {
+                return;
+            }
+
+            let savedState;
+            try {
+                savedState = JSON.parse(serializedState);
+            } catch (error) {
+                showStorageNotice("Saved planner data could not be read. New tasks and goals will start fresh.");
+                return;
+            }
+
+            const savedStateIsObject = savedState !== null && typeof savedState === "object";
+            const tasksAreValid = savedStateIsObject && Array.isArray(savedState.tasks) && savedState.tasks.every((task) =>
+                task &&
+                typeof task.label === "string" &&
+                typeof task.done === "boolean" &&
+                (task.done ? Number.isFinite(task.completedAt) : task.completedAt === null)
+            );
+            const goalsAreValid = savedStateIsObject &&
+                Number.isInteger(savedState.dailyGoal) &&
+                savedState.dailyGoal >= 1 &&
+                savedState.dailyGoal <= 1000 &&
+                Number.isInteger(savedState.weeklyGoal) &&
+                savedState.weeklyGoal >= 1 &&
+                savedState.weeklyGoal <= 1000;
+            const breakModeIsValid = savedStateIsObject &&
+                (typeof savedState.brainBreakMode === "undefined" || typeof savedState.brainBreakMode === "boolean");
+
+            if (!tasksAreValid || !goalsAreValid || !breakModeIsValid) {
+                showStorageNotice("Saved planner data has an unexpected format. New tasks and goals will start fresh.");
+                return;
+            }
+
+            tasks.push(...savedState.tasks);
+            dailyGoal = savedState.dailyGoal;
+            weeklyGoal = savedState.weeklyGoal;
+            brainBreakMode = savedState.brainBreakMode === true;
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(storageKey, JSON.stringify({ tasks, dailyGoal, weeklyGoal, brainBreakMode }));
+                storageStatus.hidden = true;
+                return true;
+            } catch (error) {
+                showStorageNotice("Could not save planner data in this browser. Changes will last only until you leave.");
+                return false;
+            }
+        }
+
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const secondsPart = seconds % 60;
+            return `${String(minutes).padStart(2, "0")}:${String(secondsPart).padStart(2, "0")}`;
+        }
+
+        function renderTimer() {
+            timerHeading.textContent = timerPhase === "break" ? "Brain break" : "One focused study block";
+            timerDisplay.textContent = formatTime(remainingSeconds);
+            timerDisplay.setAttribute("aria-label", `${Math.floor(remainingSeconds / 60)} minutes ${remainingSeconds % 60} seconds`);
+            const percentRemaining = durationSeconds === 0 ? 0 : (remainingSeconds / durationSeconds) * 100;
+            progressFill.style.width = `${percentRemaining}%`;
+            progressTrack.setAttribute("aria-valuenow", String(Math.round(percentRemaining)));
+        }
+
+        function runCountdown() {
+            intervalId = window.setInterval(() => {
+                remainingSeconds -= 1;
+                if (remainingSeconds <= 0) {
+                    if (timerPhase === "study") {
+                        finishStudyBlock();
+                    } else {
+                        finishBrainBreak();
+                    }
+                } else {
+                    renderTimer();
+                }
+            }, 1000);
+        }
+
+        function finishStudyBlock() {
+            window.clearInterval(intervalId);
+            intervalId = null;
+            remainingSeconds = 0;
+            studyBlocksCompleted += 1;
+            completedCount.textContent = String(studyBlocksCompleted);
+
+            if (brainBreakMode) {
+                timerPhase = "break";
+                durationSeconds = brainBreakSeconds;
+                remainingSeconds = brainBreakSeconds;
+                const activityIndex = Math.floor(Math.random() * brainBreakActivities.length);
+                currentBreakActivity = brainBreakActivities[activityIndex];
+                timerStatus.textContent = `Study block complete. Brain break: ${currentBreakActivity}`;
+                startPauseButton.textContent = "Pause break";
+                renderTimer();
+                runCountdown();
+                return;
+            }
+
+            durationSeconds = studyDurationSeconds;
+            startPauseButton.textContent = "Start studying";
+            timerStatus.textContent = "Study block complete. Brain Break mode is off.";
+            renderTimer();
+        }
+
+        function finishBrainBreak() {
+            window.clearInterval(intervalId);
+            intervalId = null;
+            timerPhase = "study";
+            durationSeconds = studyDurationSeconds;
+            remainingSeconds = studyDurationSeconds;
+            currentBreakActivity = "";
+            startPauseButton.textContent = "Start studying";
+            timerStatus.textContent = "Brain break complete. Ready for the next study block.";
+            renderTimer();
+        }
+
+        function startStudyBlock() {
+            if (intervalId !== null) {
+                window.clearInterval(intervalId);
+                intervalId = null;
+                startPauseButton.textContent = timerPhase === "break" ? "Resume break" : "Resume studying";
+                timerStatus.textContent = timerPhase === "break"
+                    ? `Break paused. ${currentBreakActivity}`
+                    : "Paused. Resume when you're ready.";
+                return;
+            }
+
+            if (remainingSeconds === 0) {
+                remainingSeconds = durationSeconds;
+            }
+
+            startPauseButton.textContent = timerPhase === "break" ? "Pause break" : "Pause studying";
+            timerStatus.textContent = timerPhase === "break"
+                ? `Brain break in progress. ${currentBreakActivity}`
+                : "Focused study time. Work on one task at a time.";
+            runCountdown();
+        }
+
+        function resetStudyBlock() {
+            window.clearInterval(intervalId);
+            intervalId = null;
+
+            if (timerPhase === "break") {
+                durationSeconds = brainBreakSeconds;
+                remainingSeconds = brainBreakSeconds;
+                startPauseButton.textContent = "Start break";
+                timerStatus.textContent = `Break timer reset. ${currentBreakActivity}`;
+                renderTimer();
+                return;
+            }
+
+            studyDurationSeconds = Number(durationInput.value) * 60;
+            durationSeconds = studyDurationSeconds;
+            remainingSeconds = durationSeconds;
+            startPauseButton.textContent = "Start studying";
+            timerStatus.textContent = "Choose a task, then start when you're ready.";
+            renderTimer();
+        }
+
+        function updateBreakModeStatus() {
+            breakModeStatus.textContent = brainBreakMode
+                ? "Brain breaks are on. A 5-minute recovery starts automatically after each study block."
+                : "Brain breaks are off. Study blocks end without a break.";
+        }
+
+        function getMondayStart(date) {
+            const monday = new Date(date);
+            monday.setHours(0, 0, 0, 0);
+            monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+            return monday;
+        }
+
+        function renderTasks() {
+            taskList.replaceChildren();
+            tasks.forEach((task, index) => {
+                const item = document.createElement("li");
+                item.className = `task-item${task.done ? " is-done" : ""}`;
+
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.checked = task.done;
+                checkbox.setAttribute("aria-label", `Mark ${task.label} ${task.done ? "incomplete" : "complete"}`);
+                checkbox.addEventListener("change", () => {
+                    task.done = checkbox.checked;
+                    task.completedAt = task.done ? Date.now() : null;
+                    saveState();
+                    renderTasks();
+                });
+
+                const label = document.createElement("span");
+                label.className = "task-label";
+                label.textContent = task.label;
+
+                const removeButton = document.createElement("button");
+                removeButton.className = "remove-task";
+                removeButton.type = "button";
+                removeButton.textContent = "Remove";
+                removeButton.setAttribute("aria-label", `Remove ${task.label}`);
+                removeButton.addEventListener("click", () => {
+                    tasks.splice(index, 1);
+                    saveState();
+                    renderTasks();
+                });
+
+                item.append(checkbox, label, removeButton);
+                taskList.append(item);
+            });
+
+            const doneCount = tasks.filter((task) => task.done).length;
+            const now = new Date();
+            const todayCount = tasks.filter((task) =>
+                task.done && new Date(task.completedAt).toDateString() === now.toDateString()
+            ).length;
+            const weekStartDate = getMondayStart(now);
+            const weekStart = weekStartDate.getTime();
+            const nextWeekDate = new Date(weekStartDate);
+            nextWeekDate.setDate(nextWeekDate.getDate() + 7);
+            const nextWeekStart = nextWeekDate.getTime();
+            const weekCount = tasks.filter((task) =>
+                task.done && task.completedAt >= weekStart && task.completedAt < nextWeekStart
+            ).length;
+
+            completedTaskCount.textContent = String(doneCount);
+            taskCount.textContent = tasks.length === 0
+                ? "No tasks yet."
+                : `${doneCount} of ${tasks.length} task${tasks.length === 1 ? "" : "s"} complete.`;
+            dailyProgress.max = dailyGoal;
+            dailyProgress.value = Math.min(todayCount, dailyGoal);
+            dailyProgressText.textContent = `${todayCount} of ${dailyGoal} tasks completed today`;
+            weeklyProgress.max = weeklyGoal;
+            weeklyProgress.value = Math.min(weekCount, weeklyGoal);
+            weeklyProgressText.textContent = `${weekCount} of ${weeklyGoal} tasks completed this week`;
+        }
+
+        loadSavedState();
+        dailyGoalInput.value = String(dailyGoal);
+        weeklyGoalInput.value = String(weeklyGoal);
+        brainBreakToggle.checked = brainBreakMode;
+        updateBreakModeStatus();
+        renderTimer();
+        renderTasks();
+
+        startPauseButton.addEventListener("click", startStudyBlock);
+        resetButton.addEventListener("click", resetStudyBlock);
+        durationInput.addEventListener("change", () => {
+            const minutes = Number(durationInput.value);
+            if (!Number.isInteger(minutes) || minutes < 5 || minutes > 60) {
+                durationInput.setCustomValidity("Choose a whole number from 5 to 60 minutes.");
+                durationInput.reportValidity();
+                durationInput.setCustomValidity("");
+                durationInput.value = String(studyDurationSeconds / 60);
+                return;
+            }
+
+            if (intervalId === null && timerPhase === "study") {
+                studyDurationSeconds = minutes * 60;
+                durationSeconds = studyDurationSeconds;
+                remainingSeconds = studyDurationSeconds;
+                timerStatus.textContent = "Study block length updated. Start when you're ready.";
+                renderTimer();
+            } else {
+                durationInput.value = String(studyDurationSeconds / 60);
+                timerStatus.textContent = timerPhase === "break"
+                    ? "Finish or reset the break before changing the study block length."
+                    : "Pause studying before changing the block length.";
+            }
+        });
+
+        taskForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const label = taskInput.value.trim();
+            if (!label) {
+                taskInput.focus();
+                return;
+            }
+
+            tasks.push({ label, done: false, completedAt: null });
+            taskInput.value = "";
+            saveState();
+            renderTasks();
+            taskInput.focus();
+        });
+
+        goalForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const nextDailyGoal = Number(dailyGoalInput.value);
+            const nextWeeklyGoal = Number(weeklyGoalInput.value);
+            const goalsAreValid = Number.isInteger(nextDailyGoal) &&
+                nextDailyGoal >= 1 &&
+                nextDailyGoal <= 1000 &&
+                Number.isInteger(nextWeeklyGoal) &&
+                nextWeeklyGoal >= 1 &&
+                nextWeeklyGoal <= 1000;
+
+            if (!goalsAreValid) {
+                goalStatus.textContent = "Enter whole-number goals between 1 and 1000.";
+                return;
+            }
+
+            dailyGoal = nextDailyGoal;
+            weeklyGoal = nextWeeklyGoal;
+            renderTasks();
+            goalStatus.textContent = saveState()
+                ? "Daily and weekly goals saved."
+                : "Goals are set for now, but could not be saved for future visits.";
+        });
+
+        quoteButton.addEventListener("click", () => {
+            let quoteIndex = Math.floor(Math.random() * motivationalQuotes.length);
+            if (quoteIndex === lastQuoteIndex) {
+                quoteIndex = (quoteIndex + 1) % motivationalQuotes.length;
+            }
+            lastQuoteIndex = quoteIndex;
+            quoteText.textContent = motivationalQuotes[quoteIndex];
+        });
+
+        brainBreakToggle.addEventListener("change", () => {
+            brainBreakMode = brainBreakToggle.checked;
+            updateBreakModeStatus();
+            saveState();
+
+            if (!brainBreakMode && timerPhase === "break") {
+                window.clearInterval(intervalId);
+                intervalId = null;
+                timerPhase = "study";
+                currentBreakActivity = "";
+                durationSeconds = studyDurationSeconds;
+                remainingSeconds = studyDurationSeconds;
+                startPauseButton.textContent = "Start studying";
+                timerStatus.textContent = "Brain breaks are off. Ready for the next study block.";
+                renderTimer();
+            }
+        });
+    </script>
+</body>
+</html>
